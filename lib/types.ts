@@ -55,3 +55,34 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   linkedin: "LinkedIn",
   facebook: "Facebook",
 };
+
+// --- Generate endpoint types ---
+
+export type ContentType = "caption" | "blog" | "thread" | "hashtags" | "idea";
+
+export interface GenerateRequest {
+  topic: string;
+  platform: Platform;
+  contentType: ContentType;
+  values?: CoreValue[];
+  visionStory?: string;
+  additionalContext?: string;
+}
+
+export interface GeneratedContent {
+  text: string;
+  platform: Platform;
+  contentType: ContentType;
+  hashtags?: string[];
+  mediaPrompt?: string;
+}
+
+export interface GenerateResponse {
+  content: GeneratedContent;
+  model: string;
+}
+
+export interface GenerateErrorResponse {
+  error: string;
+  code: "MISSING_API_KEY" | "RATE_LIMITED" | "MALFORMED_INPUT" | "AI_ERROR" | "UNKNOWN";
+}
