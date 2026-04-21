@@ -14,6 +14,7 @@ const STATUS_DOT: Record<PostStatus, string> = {
   review: "bg-amber-500",
   approved: "bg-blue-500",
   published: "bg-green-500",
+  failed: "bg-red-500",
 };
 
 const STATUS_BORDER: Record<PostStatus, string> = {
@@ -21,6 +22,7 @@ const STATUS_BORDER: Record<PostStatus, string> = {
   review: "border-l-amber-500",
   approved: "border-l-blue-500",
   published: "border-l-green-500",
+  failed: "border-l-red-500",
 };
 
 const PLATFORM_ICON: Record<Platform, string> = {

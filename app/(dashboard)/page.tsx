@@ -24,6 +24,7 @@ const STATUS_CONFIG: Record<
   review: { label: "In Review", color: "text-amber-600", icon: Clock },
   approved: { label: "Approved", color: "text-blue-600", icon: CheckCircle2 },
   published: { label: "Published", color: "text-green-600", icon: Send },
+  failed: { label: "Failed", color: "text-red-600", icon: FileText },
 };
 
 function ScoreBadge({ score }: { score: number }) {
