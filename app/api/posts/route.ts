@@ -1,18 +1,16 @@
-// TODO: Add NextAuth session check once Task 1.3 is complete.
-// Currently uses dummy authorId/organisationId from request body.
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PostStatus, Platform, Prisma } from "@/lib/generated/prisma";
+import { requireAuth } from "@/lib/auth-guard";
 
 const VALID_STATUSES = Object.values(PostStatus);
 const VALID_PLATFORMS = Object.values(Platform);
 
-const DUMMY_AUTHOR_ID = "dummy-author";
-const DUMMY_ORG_ID = "dummy-org";
-
 // POST /api/posts — create a new post
 export async function POST(request: NextRequest) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") {
@@ -61,8 +59,15 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const authorId = (body as Record<string, unknown>).authorId as string | undefined ?? DUMMY_AUTHOR_ID;
-    const organisationId = (body as Record<string, unknown>).organisationId as string | undefined ?? DUMMY_ORG_ID;
+    const authorId = session.user!.id!;
+    const organisationId = (body as Record<string, unknown>).organisationId as string | undefined;
+
+    if (!organisationId) {
+      return NextResponse.json(
+        { error: "Field 'organisationId' is required" },
+        { status: 400 },
+      );
+    }
 
     const post = await prisma.post.create({
       data: {
@@ -94,6 +99,9 @@ export async function POST(request: NextRequest) {
 
 // GET /api/posts — list posts with optional filters
 export async function GET(request: NextRequest) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const { searchParams } = new URL(request.url);
 
@@ -101,7 +109,14 @@ export async function GET(request: NextRequest) {
     const platform = searchParams.get("platform");
     const from = searchParams.get("from");
     const to = searchParams.get("to");
-    const organisationId = searchParams.get("organisationId") ?? DUMMY_ORG_ID;
+    const organisationId = searchParams.get("organisationId");
+
+    if (!organisationId) {
+      return NextResponse.json(
+        { error: "Query parameter 'organisationId' is required" },
+        { status: 400 },
+      );
+    }
 
     const where: Prisma.PostWhereInput = { organisationId };
 

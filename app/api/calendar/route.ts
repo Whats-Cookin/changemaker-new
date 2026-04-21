@@ -1,15 +1,13 @@
-// TODO: Add NextAuth session check once Task 1.3 is complete.
-// Currently uses dummy userId/organisationId from request body.
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/lib/generated/prisma";
-
-const DUMMY_USER_ID = "dummy-author";
-const DUMMY_ORG_ID = "dummy-org";
+import { requireAuth } from "@/lib/auth-guard";
 
 // POST /api/calendar — create a new calendar event
 export async function POST(request: NextRequest) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") {
@@ -54,8 +52,15 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const userId = (b.userId as string) ?? DUMMY_USER_ID;
-    const organisationId = (b.organisationId as string) ?? DUMMY_ORG_ID;
+    const userId = session.user!.id!;
+    const organisationId = b.organisationId as string | undefined;
+
+    if (!organisationId) {
+      return NextResponse.json(
+        { error: "Field 'organisationId' is required" },
+        { status: 400 },
+      );
+    }
 
     // Validate postId exists if provided
     if (b.postId) {
@@ -107,13 +112,22 @@ export async function POST(request: NextRequest) {
 
 // GET /api/calendar — list calendar events with optional filters
 export async function GET(request: NextRequest) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const { searchParams } = new URL(request.url);
 
     const from = searchParams.get("from");
     const to = searchParams.get("to");
-    const organisationId =
-      searchParams.get("organisationId") ?? DUMMY_ORG_ID;
+    const organisationId = searchParams.get("organisationId");
+
+    if (!organisationId) {
+      return NextResponse.json(
+        { error: "Query parameter 'organisationId' is required" },
+        { status: 400 },
+      );
+    }
 
     const where: Prisma.CalendarEventWhereInput = { organisationId };
 

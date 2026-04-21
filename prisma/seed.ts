@@ -4,10 +4,14 @@ config({ path: ".env.local" });
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../lib/generated/prisma";
+import { hashSync } from "bcryptjs";
 
 const pool = new Pool({ connectionString: process.env["DATABASE_URL"] });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
+
+// Default password for seed users: "password123"
+const DEFAULT_PASSWORD_HASH = hashSync("password123", 10);
 
 async function main() {
   // Clean existing data
@@ -18,6 +22,9 @@ async function main() {
   await prisma.visionStory.deleteMany();
   await prisma.coreValues.deleteMany();
   await prisma.membership.deleteMany();
+  await prisma.session.deleteMany();
+  await prisma.account.deleteMany();
+  await prisma.verificationToken.deleteMany();
   await prisma.user.deleteMany();
   await prisma.organisation.deleteMany();
 
@@ -35,6 +42,7 @@ async function main() {
     data: {
       email: "alice@example.com",
       name: "Alice Johnson",
+      passwordHash: DEFAULT_PASSWORD_HASH,
       onboardingComplete: true,
     },
   });
@@ -43,6 +51,7 @@ async function main() {
     data: {
       email: "bob@example.com",
       name: "Bob Martinez",
+      passwordHash: DEFAULT_PASSWORD_HASH,
       onboardingComplete: false,
     },
   });

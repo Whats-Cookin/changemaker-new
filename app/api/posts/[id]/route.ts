@@ -1,8 +1,7 @@
-// TODO: Add NextAuth session check once Task 1.3 is complete.
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PostStatus, Platform, Prisma } from "@/lib/generated/prisma";
+import { requireAuth } from "@/lib/auth-guard";
 
 const VALID_STATUSES = Object.values(PostStatus);
 const VALID_PLATFORMS = Object.values(Platform);
@@ -11,6 +10,9 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 // GET /api/posts/[id] — get a single post
 export async function GET(request: NextRequest, context: RouteContext) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const { id } = await context.params;
 
@@ -42,6 +44,9 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
 // PUT /api/posts/[id] — update a post
 export async function PUT(request: NextRequest, context: RouteContext) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const { id } = await context.params;
 
@@ -149,6 +154,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
 // DELETE /api/posts/[id] — delete a post
 export async function DELETE(request: NextRequest, context: RouteContext) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const { id } = await context.params;
 

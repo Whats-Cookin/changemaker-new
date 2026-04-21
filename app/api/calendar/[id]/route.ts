@@ -1,13 +1,15 @@
-// TODO: Add NextAuth session check once Task 1.3 is complete.
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/lib/generated/prisma";
+import { requireAuth } from "@/lib/auth-guard";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 // GET /api/calendar/[id] — get a single calendar event
 export async function GET(request: NextRequest, context: RouteContext) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const { id } = await context.params;
 
@@ -38,6 +40,9 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
 // PUT /api/calendar/[id] — update a calendar event
 export async function PUT(request: NextRequest, context: RouteContext) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const { id } = await context.params;
 
@@ -151,6 +156,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
 // DELETE /api/calendar/[id] — delete a calendar event
 export async function DELETE(request: NextRequest, context: RouteContext) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   try {
     const { id } = await context.params;
 

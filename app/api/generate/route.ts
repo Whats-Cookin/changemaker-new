@@ -1,7 +1,5 @@
-// TODO: Add session authentication guard once Task 1.3 (NextAuth) is complete.
-// This endpoint is currently unauthenticated — any caller can consume API credits.
-
 import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/auth-guard";
 import Anthropic from "@anthropic-ai/sdk";
 import type {
   GenerateRequest,
@@ -170,6 +168,9 @@ function validateRequest(
 }
 
 export async function POST(request: NextRequest) {
+  const session = await requireAuth();
+  if (session instanceof NextResponse) return session;
+
   // Parse request body
   let body: unknown;
   try {
