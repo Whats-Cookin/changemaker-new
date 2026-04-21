@@ -1,6 +1,6 @@
 // --- Enums ---
 
-export type OnboardingStep = "welcome" | "values" | "vision" | "summary";
+export type OnboardingStep = "welcome" | "values" | "reflection" | "vision" | "summary";
 
 export type Platform = "instagram" | "x" | "linkedin" | "facebook";
 
@@ -15,6 +15,7 @@ export type ContentType = "caption" | "blog" | "thread" | "hashtags" | "idea";
 export interface CoreValue {
   id: string;
   label: string;
+  description?: string;
 }
 
 export interface VisionStory {

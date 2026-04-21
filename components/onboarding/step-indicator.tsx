@@ -4,17 +4,25 @@ import type { OnboardingStep } from "@/lib/types";
 
 const steps = [
   { key: "values" as const, label: "VALUES" },
+  { key: "reflection" as const, label: "REFLECT" },
   { key: "vision" as const, label: "VISION" },
   { key: "summary" as const, label: "SUMMARY" },
 ];
 
+const STEP_ORDER: OnboardingStep[] = [
+  "welcome",
+  "values",
+  "reflection",
+  "vision",
+  "summary",
+];
+
 function getStepState(
-  stepKey: "values" | "vision" | "summary",
+  stepKey: OnboardingStep,
   currentStep: OnboardingStep,
 ): "completed" | "active" | "upcoming" {
-  const order: OnboardingStep[] = ["welcome", "values", "vision", "summary"];
-  const currentIndex = order.indexOf(currentStep);
-  const stepIndex = order.indexOf(stepKey);
+  const currentIndex = STEP_ORDER.indexOf(currentStep);
+  const stepIndex = STEP_ORDER.indexOf(stepKey);
 
   if (stepIndex < currentIndex) return "completed";
   if (stepIndex === currentIndex) return "active";
