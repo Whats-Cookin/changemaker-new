@@ -1,4 +1,16 @@
+// --- Enums ---
+
 export type OnboardingStep = "welcome" | "values" | "vision" | "summary";
+
+export type Platform = "instagram" | "x" | "linkedin" | "facebook";
+
+export type PostStatus = "draft" | "review" | "approved" | "published" | "failed";
+
+export type RoleType = "admin" | "editor" | "reviewer" | "member";
+
+export type ContentType = "caption" | "blog" | "thread" | "hashtags" | "idea";
+
+// --- Frontend types (used by UI components and demo data) ---
 
 export interface CoreValue {
   id: string;
@@ -13,10 +25,6 @@ export interface OnboardingData {
   values: CoreValue[];
   vision: VisionStory;
 }
-
-export type Platform = "instagram" | "x" | "linkedin" | "facebook";
-
-export type PostStatus = "draft" | "review" | "approved" | "published";
 
 export interface PlatformVariant {
   platform: Platform;
@@ -42,6 +50,88 @@ export interface UserProfile {
   vision: VisionStory;
 }
 
+// --- DB-aligned types (used by API routes) ---
+// For full Prisma model types, import directly from "@/lib/generated/prisma"
+
+export interface DbPost extends Omit<Post, "alignmentScore"> {
+  authorId: string;
+  organisationId: string;
+  alignmentScore: number | null;
+  updatedAt: string;
+}
+
+export interface DbCalendarEvent {
+  id: string;
+  title: string;
+  description: string | null;
+  startTime: string;
+  endTime: string | null;
+  allDay: boolean;
+  userId: string;
+  organisationId: string;
+  postId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DbCoreValues {
+  id: string;
+  values: CoreValue[];
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DbVisionStory {
+  id: string;
+  text: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DbBrandVoice {
+  id: string;
+  tone: string | null;
+  style: string | null;
+  vocabulary: string[];
+  examples: string[];
+  summary: string | null;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DbOrganisation {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DbMembership {
+  id: string;
+  role: RoleType;
+  userId: string;
+  organisationId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DbPostStatusChange {
+  id: string;
+  fromStatus: PostStatus;
+  toStatus: PostStatus;
+  comment: string | null;
+  postId: string;
+  actorId: string;
+  createdAt: string;
+}
+
+// --- Platform constants ---
+
 export const PLATFORM_LIMITS: Record<Platform, number> = {
   x: 280,
   instagram: 2200,
@@ -57,8 +147,6 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
 };
 
 // --- Generate endpoint types ---
-
-export type ContentType = "caption" | "blog" | "thread" | "hashtags" | "idea";
 
 export interface GenerateRequest {
   topic: string;
