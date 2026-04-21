@@ -1,3 +1,6 @@
+// TODO: Add session authentication guard once Task 1.3 (NextAuth) is complete.
+// This endpoint is currently unauthenticated — any caller can consume API credits.
+
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import type {
@@ -9,6 +12,7 @@ import type {
   ContentType,
   CoreValue,
 } from "@/lib/types";
+import { PLATFORM_LIMITS } from "@/lib/types";
 
 const VALID_PLATFORMS: Platform[] = ["instagram", "x", "linkedin", "facebook"];
 const VALID_CONTENT_TYPES: ContentType[] = [
@@ -19,12 +23,11 @@ const VALID_CONTENT_TYPES: ContentType[] = [
   "idea",
 ];
 
-const PLATFORM_CHAR_LIMITS: Record<Platform, number> = {
-  x: 280,
-  instagram: 2200,
-  linkedin: 3000,
-  facebook: 63206,
-};
+const MAX_TOPIC_LENGTH = 500;
+const MAX_VISION_STORY_LENGTH = 2000;
+const MAX_VALUE_LABEL_LENGTH = 100;
+const MAX_VALUES_COUNT = 10;
+const MAX_ADDITIONAL_CONTEXT_LENGTH = 1000;
 
 function buildSystemPrompt(
   values: CoreValue[],
@@ -71,7 +74,7 @@ function buildUserPrompt(
   contentType: ContentType,
   additionalContext?: string,
 ): string {
-  const charLimit = PLATFORM_CHAR_LIMITS[platform];
+  const charLimit = PLATFORM_LIMITS[platform];
 
   let prompt = `Create a ${contentType} for ${platform} about: ${topic}`;
   prompt += `\nPlatform character limit: ${charLimit} characters.`;
@@ -97,6 +100,10 @@ function validateRequest(
     return { valid: false, error: "Field 'topic' is required and must be a non-empty string" };
   }
 
+  if ((b.topic as string).trim().length > MAX_TOPIC_LENGTH) {
+    return { valid: false, error: `Field 'topic' must be at most ${MAX_TOPIC_LENGTH} characters` };
+  }
+
   if (!b.platform || !VALID_PLATFORMS.includes(b.platform as Platform)) {
     return {
       valid: false,
@@ -118,8 +125,35 @@ function validateRequest(
     return { valid: false, error: "Field 'values' must be an array of CoreValue objects" };
   }
 
+  if (Array.isArray(b.values) && b.values.length > MAX_VALUES_COUNT) {
+    return { valid: false, error: `Field 'values' must contain at most ${MAX_VALUES_COUNT} items` };
+  }
+
+  if (Array.isArray(b.values)) {
+    for (const v of b.values as CoreValue[]) {
+      if (!v.id || !v.label || typeof v.label !== "string") {
+        return { valid: false, error: "Each value must have an 'id' and a 'label' string" };
+      }
+      if (v.label.length > MAX_VALUE_LABEL_LENGTH) {
+        return { valid: false, error: `Value label must be at most ${MAX_VALUE_LABEL_LENGTH} characters` };
+      }
+    }
+  }
+
   if (b.visionStory !== undefined && typeof b.visionStory !== "string") {
     return { valid: false, error: "Field 'visionStory' must be a string" };
+  }
+
+  if (typeof b.visionStory === "string" && b.visionStory.length > MAX_VISION_STORY_LENGTH) {
+    return { valid: false, error: `Field 'visionStory' must be at most ${MAX_VISION_STORY_LENGTH} characters` };
+  }
+
+  if (b.additionalContext !== undefined && typeof b.additionalContext !== "string") {
+    return { valid: false, error: "Field 'additionalContext' must be a string" };
+  }
+
+  if (typeof b.additionalContext === "string" && b.additionalContext.length > MAX_ADDITIONAL_CONTEXT_LENGTH) {
+    return { valid: false, error: `Field 'additionalContext' must be at most ${MAX_ADDITIONAL_CONTEXT_LENGTH} characters` };
   }
 
   return {
