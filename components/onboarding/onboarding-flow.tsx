@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { OnboardingStep, CoreValue, VisionStory } from "@/lib/types";
 import { WelcomeScreen } from "./welcome-screen";
 import { ValuesInputScreen } from "./values-input-screen";
+import { ReflectionScreen } from "./reflection-screen";
 import { VisionStoryScreen } from "./vision-story-screen";
 import { SummaryScreen } from "./summary-screen";
 
@@ -22,9 +23,21 @@ export function OnboardingFlow() {
           initialValues={values.length > 0 ? values : undefined}
           onNext={(v) => {
             setValues(v);
-            setStep("vision");
+            setStep("reflection");
           }}
           onBack={() => setStep("welcome")}
+        />
+      );
+
+    case "reflection":
+      return (
+        <ReflectionScreen
+          values={values}
+          onNext={(updatedValues) => {
+            setValues(updatedValues);
+            setStep("vision");
+          }}
+          onBack={() => setStep("values")}
         />
       );
 
@@ -37,7 +50,7 @@ export function OnboardingFlow() {
             setVision(v);
             setStep("summary");
           }}
-          onBack={() => setStep("values")}
+          onBack={() => setStep("reflection")}
         />
       );
 
