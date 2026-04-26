@@ -20,12 +20,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { title, content, platforms, platformVariants, scheduledAt } = body as {
+    const { title, content, platforms, platformVariants, scheduledAt, status } = body as {
       title?: string;
       content?: string;
       platforms?: string[];
       platformVariants?: unknown;
       scheduledAt?: string;
+      status?: string;
     };
 
     if (!title || typeof title !== "string" || !title.trim()) {
@@ -69,6 +70,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Default to DRAFT if no status provided
+    let postStatus: PostStatus = "DRAFT";
+    if (status) {
+      const upper = status.toUpperCase();
+      if (!VALID_STATUSES.includes(upper as PostStatus)) {
+        return NextResponse.json(
+          { error: `Invalid status: ${status}. Must be one of: ${VALID_STATUSES.join(", ")}` },
+          { status: 400 },
+        );
+      }
+      postStatus = upper as PostStatus;
+    }
+
     const post = await prisma.post.create({
       data: {
         title: title.trim(),
@@ -76,16 +90,17 @@ export async function POST(request: NextRequest) {
         platforms: upperPlatforms as Platform[],
         platformVariants: platformVariants ?? [],
         scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
+        status: postStatus,
         authorId,
         organisationId,
       },
     });
 
     return NextResponse.json(post, { status: 201 });
-  } catch (error) {
+  } catch (error: unknown) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       return NextResponse.json(
-        { error: `Database error: ${error.message}` },
+        { error: `Database error: ${(error as Error).message}` },
         { status: 400 },
       );
     }
