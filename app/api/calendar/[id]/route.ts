@@ -135,14 +135,15 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     return NextResponse.json(event);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
+      const err = error as Prisma.PrismaClientKnownRequestError;
+      if (err.code === "P2002") {
         return NextResponse.json(
           { error: "A calendar event is already linked to this post" },
           { status: 409 },
         );
       }
       return NextResponse.json(
-        { error: `Database error: ${error.message}` },
+        { error: `Database error: ${err.message}` },
         { status: 400 },
       );
     }
@@ -175,8 +176,9 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ deleted: true, id });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const err = error as Prisma.PrismaClientKnownRequestError;
       return NextResponse.json(
-        { error: `Database error: ${error.message}` },
+        { error: `Database error: ${err.message}` },
         { status: 400 },
       );
     }

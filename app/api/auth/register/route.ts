@@ -67,14 +67,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(user, { status: 201 });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
         return NextResponse.json(
           { error: "An account with this email already exists" },
           { status: 409 },
         );
       }
       return NextResponse.json(
-        { error: `Database error: ${error.message}` },
+        { error: `Database error: ${prismaError.message}` },
         { status: 400 },
       );
     }

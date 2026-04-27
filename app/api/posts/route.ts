@@ -84,8 +84,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(post, { status: 201 });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const err = error as Prisma.PrismaClientKnownRequestError;
       return NextResponse.json(
-        { error: `Database error: ${error.message}` },
+        { error: `Database error: ${err.message}` },
         { status: 400 },
       );
     }

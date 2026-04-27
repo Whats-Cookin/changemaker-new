@@ -175,3 +175,59 @@ export interface GenerateErrorResponse {
   error: string;
   code: "MISSING_API_KEY" | "RATE_LIMITED" | "MALFORMED_INPUT" | "AI_ERROR" | "UNKNOWN";
 }
+
+// --- API route types ---
+
+export interface ApiError {
+  error: string;
+  message: string;
+}
+
+export interface AlignmentBreakdownItem {
+  valueId: string;
+  valueLabel: string;
+  score: number;
+}
+
+export interface ScoreRequest {
+  postId: string;
+}
+
+export interface ScoreResponse {
+  postId: string;
+  overallScore: number;
+  breakdown: AlignmentBreakdownItem[];
+  visionScore?: number;
+}
+
+export interface ContentSource {
+  id: string;
+  sourceType?: string;
+  title: string;
+  content?: string | null | undefined;
+  sourceUrl?: string | null;
+  platform?: string | null;
+  status?: string;
+  ameboContentId?: string | null;
+  errorMessage?: string | null;
+  metadata?: Record<string, unknown> | null;
+  userId: string;
+  organisationId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --- Ingest endpoint types ---
+
+export type SourceType = "url" | "paste" | "upload" | "social_post";
+
+export interface IngestRequest {
+  sourceType: SourceType;
+  content?: string;
+  sourceUrl?: string;
+  platform?: string;
+}
+
+export interface IngestResponse {
+  source: ContentSource;
+}
