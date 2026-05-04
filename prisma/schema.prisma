@@ -63,6 +63,7 @@ model User {
   visionStory        VisionStory?
   brandVoice         BrandVoice?
   statusChanges      PostStatusChange[] @relation("StatusChangeActor")
+  contentSources     ContentSource[]
 
   @@map("users")
 }
@@ -116,9 +117,10 @@ model Organisation {
   updatedAt   DateTime     @updatedAt
 
   // Relations
-  memberships Membership[]
-  posts       Post[]
+  memberships    Membership[]
+  posts          Post[]
   calendarEvents CalendarEvent[]
+  contentSources ContentSource[]
 
   @@map("organisations")
 }
@@ -246,4 +248,29 @@ model BrandVoice {
   userId      String   @unique
 
   @@map("brand_voices")
+}
+
+model ContentSource {
+  id             String   @id @default(cuid())
+  sourceType     String   @map("source_type")
+  title          String
+  content        String?
+  sourceUrl      String?  @map("source_url")
+  platform       String?
+  status         String   @default("pending")
+  ameboContentId String?  @map("amebo_content_id")
+  errorMessage   String?  @map("error_message")
+  metadata       Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  organisationId String
+  user           User         @relation(fields: [userId], references: [id])
+  userId         String
+
+  @@map("content_sources")
+  @@index([organisationId])
+  @@index([status])
 }
